@@ -14,6 +14,7 @@ import {
 import { Domino, Modal, Editor } from './Review'
 import {
   blanks,
+  defaults,
   doubles,
   sets,
   leading,
@@ -67,7 +68,7 @@ export function Setup({
     game.names.map((name, index): { name: string; slot: number | null } => ({ name, slot: index })),
   )
   const [start, setStart] = useState(game.start)
-  const [blank, setBlank] = useState(game.blank)
+  const [blank, setBlank] = useState(fresh ? defaults.blank : game.blank)
   const underway = !fresh && hasScores(game)
   const rosterLocked = !fresh && (game.round > 0 || game.finished)
   const names = players.map(({ name }, i) => name.trim() || 'Player ' + (i + 1))

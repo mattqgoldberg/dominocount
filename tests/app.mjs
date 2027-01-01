@@ -58,6 +58,8 @@ try {
     await click('Save score')
   }
   await click('Edit players')
+  await p.getByRole('button', { name: '0 pts', exact: true, pressed: true }).waitFor()
+  await click('50 pts')
   await p.getByLabel('Player 1 name').fill('Sam')
   await p.getByLabel('Player 2 name').fill('Alex')
   await click('Remove player 4')
@@ -107,8 +109,9 @@ try {
   await click('Score zero for Sam')
   await click('New game')
   await click('Double 6')
-  await click('0 pts')
+  await p.getByRole('button', { name: '0 pts', exact: true, pressed: true }).waitFor()
   await click('Start game')
+  await p.getByText('Double blank · 0 pts', { exact: true }).waitFor()
   for (let i = 0; i <= 6; i++) {
     await click('Score zero for Sam')
     await click('Enter score for Alex')
@@ -119,6 +122,7 @@ try {
   assert.equal(await totalFor(1), '35')
   await click('Game history')
   await p.locator('.choose').last().click()
+  await p.getByText('Double blank · 50 pts', { exact: true }).waitFor()
   assert.equal(await totalFor(0), '10')
   assert.equal(await totalFor(1), '8')
   await click('Choose round')

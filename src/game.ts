@@ -19,7 +19,7 @@ export const blanks = [0, 25, 50]
 export const defaults: Settings = {
   names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'],
   start: 12,
-  blank: 50,
+  blank: 0,
 }
 
 export function allDoubles(start: number) {

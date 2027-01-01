@@ -14,6 +14,16 @@ import {
 } from '../src/game'
 
 const settings = { names: ['A', 'B'], start: 12, blank: 50 }
+test('a double blank adds zero points by default and still counts as a scored hand', () => {
+  let game = createGame()
+  game = record(game, { round: 0, player: 0 }, [[0, 0]])
+  game = record(game, { round: 0, player: 1 }, [
+    [0, 0],
+    [0, 7],
+  ])
+  assert.deepEqual(totals(game), [0, 7, 0, 0])
+  assert.deepEqual(game.rows[0][0], [[0, 0]])
+})
 test('zero is a score, missing hands cannot advance the round', () => {
   let game = createGame(settings)
   assert.deepEqual(leading(game), [])

@@ -2,7 +2,7 @@
   "name": "dominocount",
   "version": "1.0.0",
   "scripts": {
-    "test": "tsx --test tests/detect.test.ts",
+    "test": "tsx --test tests/detect.test.ts tests/game.test.ts",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

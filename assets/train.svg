@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 210" fill="none">
+<defs>
+ <linearGradient id="fade"><stop stop-color="#e3f2e7"/><stop offset="1" stop-color="#e3f2e7" stop-opacity="0"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c9e9dd"/><stop offset="1" stop-color="#fff4d5"/></linearGradient>
+ <linearGradient id="body" x2="0" y2="1"><stop stop-color="#206654"/><stop offset="1" stop-color="#104239"/></linearGradient>
+ <g id="pine">
+ <path d="M1 0l-10 21h4l-10 16h8l-12 18h38L7 37h8L5 21h5Z" fill="currentColor"/>
+ <path d="M0 6v48h16L6 38h7L3 22h5Z" fill="#143f3b" opacity=".23"/>
+ <path stroke="currentColor" stroke-width="3" d="M0 49v12"/>
+ </g>
+ <g id="cactus" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M0 0v-50M0 -20q-13 0-13-9v-8M1 -10q13 0 13-8v-9"/></g>
+ <g id="wheel">
+ <circle r="18" fill="#132e2d"/><circle r="13.5" stroke="#80ada0" stroke-width="2.5"/>
+ <path d="M0-12v24M-12 0h24M-9 -9l18 18M9 -9L-9 9" stroke="#568579" stroke-width="2.5"/>
+ <circle r="5" fill="#f3b744"/>
+ </g>
+ <g id="window"><rect width="15" height="18" rx="3" fill="#ffdc96"/><path d="M3 2h9v2H3z" fill="#fff1d1"/></g>
+ <g id="car">
+ <rect x="0" y="134" width="153" height="6" fill="#122f2d"/>
+ <use xlink:href="#wheel" transform="translate(24 147) scale(.67)"/>
+ <use xlink:href="#wheel" transform="translate(52 147) scale(.67)"/>
+ <use xlink:href="#wheel" transform="translate(105 147) scale(.67)"/>
+ <use xlink:href="#wheel" transform="translate(131 147) scale(.67)"/>
+ <rect x="10" y="92" width="132" height="51" rx="3" fill="currentColor"/>
+ <path d="M10 135h132v8H10z" fill="#143e35"/>
+ <path d="M11 125h130" stroke="#ffd475" stroke-width="3"/>
+ <path d="M5 94a10 10 0 0110-10h122a10 10 0 0110 10Z" fill="#1b4640"/>
+ <path d="M10 95h132v3H10z" fill="#102d28" opacity=".2"/>
+ <use xlink:href="#window" x="19" y="102"/><use xlink:href="#window" x="39" y="102"/>
+ <use xlink:href="#window" x="59" y="102"/><use xlink:href="#window" x="79" y="102"/>
+ <use xlink:href="#window" x="99" y="102"/><use xlink:href="#window" x="119" y="102"/>
+ </g>
+</defs>
+<path fill="url(#sky)" d="M0 0h760v210H0z"/>
+<circle cx="589" cy="58" r="39" fill="#ffcf6c"/>
+<path d="M114 47h124q-2-10-19-10c-4-11-18-13-28-8-21-25-49-16-53 8-13-2-21 4-24 10Zm492-8h111q-5-8-27-8-10-20-31-10-21-6-30 10-15 0-23 8" fill="#fffdf0" opacity=".74"/>
+<path d="M23 139L169 63l67 31 89-55 76 48 117-45 33 12 22-8 101 45 74-54 20 3v144H0Z" fill="#aad4bf"/>
+<path d="M127 117L249 79l109 18 149-55-44 39 89-18 63 41 103-56 42-6v120H0Z" fill="#92c3a9"/>
+<path d="M0 106Q135 70 244 112T492 98q51-29 100-12t94-12q37-21 74-9v103H0Z" fill="#679e83"/>
+<path d="M0 116Q173 92 280 137T570 115Q694 76 760 95v90H0Z" fill="#4b876b"/>
+<g color="#387960">
+<use xlink:href="#pine" x="242" y="85"/><use xlink:href="#pine" x="227" y="100"/>
+<use xlink:href="#pine" x="691" y="36"/><use xlink:href="#pine" x="668" y="54"/><use xlink:href="#pine" x="724" y="46"/>
+<use xlink:href="#pine" x="518" y="54"/><use xlink:href="#pine" x="493" y="69"/>
+</g>
+<path d="M0 145Q142 123 269 144T546 121Q654 86 760 114v92H0Z" fill="#24664e"/>
+<g color="#195744"><use xlink:href="#cactus" x="210" y="166"/><use xlink:href="#cactus" transform="translate(268 163) scale(.7)"/></g>
+<g fill="#fffef4">
+ <path d="M329 79c-16-17-6-32 10-32-2-15 15-27 38-24 14-20 43-20 59-8 13-9 32-8 43 3 20-13 44-5 59 4-18-3-31 3-37 8-22 14-43 5-53 3-13 13-51 13-64 7-5 7-13 10-23 9-3 12-22 11-26 17Z" opacity=".85"/>
+ <circle cx="512" cy="41" r="4"/><circle cx="538" cy="32" r="2.5"/>
+</g>
+<g stroke="#366c56" stroke-width="2.2" stroke-linecap="round"><path d="M259 27q8-2 13 5 2-7 11-8M281 40q5-1 9 3 2-5 7-5"/></g>
+<path d="M0 160h760v50H0z" fill="#28664c"/>
+<path d="M100 162h660" stroke="#163d32" stroke-width="8"/>
+<path d="M100 158h660" stroke="#ffe2a0" stroke-width="3"/>
+<path d="M100 169h660" stroke="#143e33" stroke-width="6" stroke-dasharray="14 8"/>
+<use xlink:href="#car" x="479" color="#cb592e"/><use xlink:href="#car" x="620" color="#257358"/>
+<g>
+<path d="M329 108l-4-27h-5l-4-11h33l-3 11h-5l-4 27" fill="#123e36"/>
+<path d="M319 75h28M326 85h14" stroke="#eab553" stroke-width="3"/>
+<path d="M360 108V95a10 10 0 0120 0v13M392 108V95a8 8 0 0116 0v13" fill="#183f35"/>
+<rect x="308" y="100" width="135" height="38" rx="16" fill="url(#body)"/>
+<path d="M316 107h106" stroke="#39806b" stroke-width="4"/>
+<rect x="303" y="97" width="17" height="39" rx="8" fill="#112f2d"/>
+<path d="M322 101v34m28-34v34m35-34v34" stroke="#de9e3c" stroke-width="4"/>
+<rect x="296" y="105" width="13" height="10" rx="3" fill="#ffcb5b"/>
+<rect x="414" y="75" width="63" height="65" rx="4" fill="#125541"/>
+<path d="M414 76h63v6h-63z" fill="#de9e3c"/>
+<path d="M407 75q0-10 11-10h53q12 0 12 10Z" fill="#132f2c"/>
+<rect x="423" y="89" width="18" height="22" rx="3" fill="#ffdc96"/>
+<rect x="448" y="89" width="18" height="22" rx="3" fill="#ffdc96"/>
+<path d="M416 119h60M417 126h60" stroke="#eab553" stroke-width="2"/>
+<path d="M298 130h183v11H298z" fill="#142e2a"/>
+<path d="M298 131h182" stroke="#ee9c50" stroke-width="4"/>
+<path d="M303 135l-23 20h32v-20Z" fill="#bc482b"/>
+<path d="M289 150h22m-16-6h16" stroke="#ffb35c" stroke-width="2"/>
+<use xlink:href="#wheel" transform="translate(327 146) scale(.65)"/><use xlink:href="#wheel" transform="translate(355 146) scale(.65)"/>
+<use xlink:href="#wheel" transform="translate(393 139)"/><use xlink:href="#wheel" transform="translate(433 139)"/>
+<path d="M391 140h42" stroke="#eeb65e" stroke-width="5" stroke-linecap="round"/>
+</g>
+<path d="M0 174q81-37 265 6t270 3q130-23 225 0v27H0Z" fill="#174a39"/>
+<path d="M0 183q59-35 185 0t294 9q188-29 281 6v12H0Z" fill="#103e32"/>
+<g color="#113f32"><use xlink:href="#cactus" transform="translate(707 190) scale(1.55)"/><use xlink:href="#cactus" transform="translate(746 197) scale(.95)"/></g>
+<path d="M410 210q135-30 239-15t111-2v17" fill="#2d7251"/>
+<path fill="url(#fade)" d="M0 0h255v210H0z"/>
+</svg>

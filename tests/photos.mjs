@@ -9,7 +9,7 @@ const entries = Object.entries(JSON.parse(readFileSync(manifest, 'utf8')))
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
   const page = await browser.newPage()
-  await page.goto(new URL('../dist/index.html', import.meta.url).href)
+  await page.goto(new URL('../dist/index.html', import.meta.url).href + '#scanner')
   await page.waitForSelector('.mark')
   let correct = 0,
     review = 0,

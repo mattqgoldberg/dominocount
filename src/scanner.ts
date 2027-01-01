@@ -89,10 +89,10 @@ export function draw(source: HTMLVideoElement | HTMLImageElement | Picture, maxE
 }
 
 const retry = 'Try uploading a clear photo or opening the camera again.'
-export function useScanner() {
+export function useScanner(onCapture?: (tiles: Pair[]) => void) {
   const [result, setResult] = useState(empty)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(true)
+  const [busy, setBusy] = useState(!onCapture)
   const [opening, setOpening] = useState(false)
   const [canFlip, setCanFlip] = useState(false)
   const [crop, setCrop] = useState(whole)
@@ -132,6 +132,7 @@ export function useScanner() {
     source: Exclude<Source, 'live'>,
     area = whole,
     history: string[] = [],
+    fresh = false,
   ) {
     const id = stop()
     setBusy(true)
@@ -169,6 +170,15 @@ export function useScanner() {
       }
       previous.current = next
       setResult(next)
+      if (
+        fresh &&
+        onCapture &&
+        next.readings.length &&
+        !next.warning &&
+        !next.readings.some((r) => r.tile?.uncertain || sum(r.values) === 0)
+      ) {
+        onCapture(next.readings.map((r) => r.values))
+      }
     } catch {
       if (id === generation.current) {
         setError('Could not scan this image. ' + retry)
@@ -189,7 +199,8 @@ export function useScanner() {
       const img = new Image()
       img.src = url
       await img.decode()
-      if (id === generation.current) await still(draw(img, 3600), file ? 'photo' : 'sample')
+      if (id === generation.current)
+        await still(draw(img, 3600), file ? 'photo' : 'sample', whole, [], !!file)
     } catch {
       if (id !== generation.current) return
       setResult(previous.current)
@@ -244,7 +255,7 @@ export function useScanner() {
       if (id !== generation.current) return
       setOpening(false)
       navigator.mediaDevices
-        .enumerateDevices()
+        .enumerateDevices?.()
         .then((devices) => {
           if (id === generation.current) setCanFlip(devices.filter((d) => d.kind === 'videoinput').length > 1)
         })
@@ -281,7 +292,8 @@ export function useScanner() {
   }
 
   useEffect(() => {
-    void loadPhoto()
+    if (onCapture) void startCamera()
+    else void loadPhoto()
     function release() {
       if (stream.current) close()
     }
@@ -299,7 +311,7 @@ export function useScanner() {
 
   function capture() {
     if (video.current?.readyState && video.current.videoWidth)
-      void still(draw(video.current, 3000), 'camera', whole, recent.current)
+      void still(draw(video.current, 3000), 'camera', whole, recent.current, true)
   }
 
   function update(readings: Reading[]) {

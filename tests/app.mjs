@@ -3,7 +3,10 @@ import { chromium } from 'playwright'
 import { createServer } from 'vite'
 import sharp from 'sharp'
 
-const server = process.env.PORTABLE ? null : await createServer({ server: { host: '127.0.0.1', port: 0 } })
+const server =
+  process.env.PORTABLE || process.env.SITE_URL
+    ? null
+    : await createServer({ server: { host: '127.0.0.1', port: 0 } })
 await server?.listen()
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' })
 try {
@@ -45,7 +48,66 @@ try {
     await p.waitForFunction((v) => document.querySelector('.score strong')?.textContent === String(v), value)
   }
   const finished = () => p.locator('.busy').waitFor({ state: 'hidden' })
-  await p.goto(server ? server.resolvedUrls.local[0] : new URL('../dist/index.html', import.meta.url).href)
+  const site =
+    process.env.SITE_URL ||
+    (server ? server.resolvedUrls.local[0] : new URL('../dist/index.html', import.meta.url).href)
+  await p.goto(site)
+  const totalFor = (i) => p.getByTestId('total-' + i).textContent()
+  const enter = async (n) => {
+    await p.getByLabel('Round score').fill(String(n))
+    await click('Save score')
+  }
+  await click('Edit players')
+  await p.getByLabel('Player 1 name').fill('Sam')
+  await p.getByLabel('Player 2 name').fill('Alex')
+  await click('Remove player 4')
+  await click('Remove player 3')
+  await click('Save changes')
+  assert(await p.getByRole('button', { name: 'Next round' }).isDisabled())
+  await click('Scan for Sam')
+  await p.getByText('Steady', { exact: true }).waitFor()
+  await score(expected)
+  await click('Capture score')
+  await finished()
+  await p.locator('.board').waitFor()
+  assert.equal(await totalFor(0), String(expected))
+  assert.equal(await p.evaluate(() => window.track.readyState), 'ended')
+  await click('Undo')
+  assert.equal(await totalFor(0), '0')
+  await click('Scan for Sam')
+  await p.getByText('Steady', { exact: true }).waitFor()
+  await click('Capture score')
+  await p.locator('.board').waitFor()
+  await click('Score zero for Alex')
+  await click('Next round')
+  await p.reload()
+  await p.getByText('Round 2 of 13', { exact: true }).waitFor()
+  assert.equal(await totalFor(0), String(expected))
+  await click('Sam, double 12, ' + expected + ' points')
+  assert.equal(await p.locator('.hand-grid button').count(), process.env.REFERENCE ? 4 : 5)
+  await enter(10)
+  assert.equal(await totalFor(0), '10')
+  await click('Enter score for Alex')
+  await enter(8)
+  await click('Score zero for Sam')
+  await click('New game')
+  await click('Double 6')
+  await click('0 pts')
+  await click('Start game')
+  for (let i = 0; i <= 6; i++) {
+    await click('Score zero for Sam')
+    await click('Enter score for Alex')
+    await enter(5)
+    await click(i === 6 ? 'Finish game' : 'Next round')
+  }
+  await p.getByText('Sam wins with 0!', { exact: true }).waitFor()
+  assert.equal(await totalFor(1), '35')
+  await click('Game history')
+  await p.locator('.choose').last().click()
+  assert.equal(await totalFor(0), '10')
+  assert.equal(await totalFor(1), '8')
+  await click('Next round')
+  await click('Pip scanner')
   await score(55)
   assert.equal(await p.locator('.mark').count(), 5)
   await p.getByTitle('Hide detections').click()
@@ -103,6 +165,19 @@ try {
   await p.locator('.zoom .tag').first().click()
   await p.getByText('Edit tile', { exact: true }).waitFor()
   await click('Close')
+  await click('Add to scorecard')
+  await p.locator('.choose-player').first().click()
+  assert.equal(await totalFor(0), String(10 + expected))
+  await p.reload()
+  assert.equal(await totalFor(0), String(10 + expected))
+  await p.evaluate(() => {
+    window.denied = true
+  })
+  await click('Scan for Alex')
+  await p.getByText(/Camera permission is off/).waitFor()
+  await click('Enter score')
+  await enter(9)
+  assert.equal(await totalFor(1), '17')
   assert.deepEqual(errors, [])
   console.log(
     'Passed UI, mock video, permission denial, upload, edit, storage and review. Camera target:',

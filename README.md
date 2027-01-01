@@ -1,12 +1,26 @@
 <img src="assets/icon.svg" width="56" height="56" alt="">
 
-# PipCount
+# PipCount · Mexican Train scorecard
 
 [Open PipCount on GitHub Pages](https://mattqgoldberg.github.io/dominocount/)
 
-PipCount adds the pips on white, face-up dominoes with dark center lines. It supports multicolored double-twelve sets, including blank ends and 12 on both ends. It runs in a browser, with all image processing on the device.
+PipCount keeps score through a game of Mexican Train. Tap **Scan** beside a player to open the camera and **Capture score** to count their remaining dominoes. A clear scan records the score automatically.
 
-## Use the app
+The scanner adds the pips on white, face-up dominoes with dark center lines. It supports multicolored double-twelve sets, including blank ends and 12 on both ends. It runs in a browser, with all image processing on the device.
+
+## Keep score
+
+You can start immediately with four players. Choose **Edit players** to name the players and adjust the count from two to eight. The scorecard supports double-12, double-9 and double-6 starts. The default game runs for 13 rounds from double-12 through double-blank.
+
+- Tap **0** when someone goes out. Tap the pencil to enter a score manually.
+- Scan one player's hand at a time. Review flagged results, replacements and double blanks before saving. Use **Undo** to reverse a recent entry or tap a score in the table to correct it. Saved hands retain the tile values. Replacing a scan with a manual score discards those tile values.
+- After every player has a score, choose **Next round**. A missing score is different from zero. The trophy tracks the low score across completed rounds, and **Finish game** shows the winner or a tie.
+- The default [double-blank rule](https://www.sca-rv-club.com/app/download/756643023/Mexican%2BTrain%2BDominoes.pdf#page=2) is 50 points. **Game settings** also offers 25 or 0. Changing this rule recalculates scanned hands in the game. Manual scores stay as entered.
+- Games autosave to this browser. **History** lets you reopen or delete games. Starting a new game keeps scored games in history. Clearing browser data removes scores. There is no account or cross-device sync.
+
+## Use the standalone scanner
+
+Choose **Pip scanner** or [open the scanner directly](https://mattqgoldberg.github.io/dominocount/#scanner). A photo or capture can be assigned to an unscored player with **Add to scorecard**. The standalone scanner uses raw pip totals and keeps its separate scan history.
 
 Open the hosted app on your phone and allow camera access when prompted. You can also open the built `dist/index.html` in a browser or run `npm ci` and `npm run dev` and visit the printed localhost URL. Camera access and persistent history on a file URL depend on the browser. You can upload a photo if the camera is unavailable.
 
@@ -35,7 +49,7 @@ npm run test:ui
 npm run stress -- 500 15000
 ```
 
-The UI test uses a simulated video stream and Chrome through Playwright. Set `PORTABLE=1` to exercise the built file. Set `REFERENCE` to the original 1500 × 2000 example JPEG to enable the four-tile checks. The image is excluded from the app and repository.
+The UI test uses a simulated video stream and Chrome through Playwright. It covers direct capture, saving and editing player scores, a complete double-6 game, switching games, reloading the app and the standalone scanner. Set `PORTABLE=1` to exercise the built file. Set `REFERENCE` to the original 1500 × 2000 example JPEG to enable the four-tile checks. The image is excluded from the app and repository.
 
 To evaluate new photos on the packaged app, create a JSON object mapping filenames to independently counted totals, such as `{"table.jpg":31,"tray.jpg":82}`. Run `node tests/photos.mjs path/to/photos path/to/totals.json`. It reports exact totals, reviews and unflagged errors. Include failures and frames needing review when measuring overall accuracy.
 

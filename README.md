@@ -6,7 +6,7 @@
 
 To add PipCount to an iPhone Home Screen, open the link in Safari, tap **Share**, then **Add to Home Screen**. Leave **Open as Web App** on and tap **Add**. On Android, open the link in Chrome and choose **Install** or **Add to Home screen** from the menu.
 
-PipCount keeps score through a game of Mexican Train. Tap **Scan** beside a player to open the camera and **Capture score** to count their remaining dominoes. A clear scan records the score automatically.
+PipCount keeps score through a game of Mexican Train. Tap **Scan** beside a player, then **Capture score**. Review the labeled photo and tap **Confirm** to save the score.
 
 The scanner adds the pips on white, face-up dominoes with dark center lines. It supports multicolored double-twelve sets, including blank ends and 12 on both ends. It runs in a browser, with all image processing on the device.
 
@@ -15,7 +15,8 @@ The scanner adds the pips on white, face-up dominoes with dark center lines. It 
 You can start immediately with four players. Choose **Edit players** to name the players and adjust the count from two to eight. The scorecard supports double-12, double-9 and double-6 starts. A double-12 game has up to 13 rounds, including double-blank.
 
 - Tap **0** when someone goes out. Tap the pencil to enter a score manually.
-- Scan one player's hand at a time. Review flagged results, replacements and double blanks before saving. Use **Undo** to reverse a recent entry or tap a score in the table to correct it. Saved hands retain the tile values. Replacing a scan with a manual score discards those tile values.
+- Scan one player's hand at a time. Every capture or upload pauses for review. Each label shows one tile's score. Tap a label to correct or remove a tile, or use **Edit** to add one the scanner missed. **Retry** opens the camera or photo picker again. Returning to **Scorecard** without confirming leaves the score unchanged.
+- Use **Undo** to reverse a recent entry or tap a score in the table to correct it. Saved hands retain the tile values. Replacing a scan with a manual score discards those tile values.
 - Tap the current double above the players to choose any unplayed double. **Skip double** moves past an unavailable double before scoring. Skipped doubles are marked on the scorecard and can be played later. If a hand has partial scores, you can confirm moving them to a different double.
 - After every player has a score, choose **Next round** or **Choose round** to jump straight to another double. A missing score is different from zero. The trophy tracks the low score across completed rounds, and **Finish game** shows the winner or a tie.
 - Double blanks score **0 points** by default in each new game. You can choose 25 or 50 in **Game settings**. Changing this rule recalculates scanned hands in the game. Manual scores stay as entered.
@@ -52,7 +53,7 @@ npm run test:ui
 npm run stress -- 500 15000
 ```
 
-The UI test uses a simulated video stream and Chrome through Playwright. It covers direct capture, saving and editing player scores, a complete double-6 game, switching games, reloading the app and the standalone scanner. Set `PORTABLE=1` to exercise the built file. Set `REFERENCE` to the original 1500 × 2000 example JPEG to enable the four-tile checks. The image is excluded from the app and repository.
+The UI test uses a simulated video stream and Chrome through Playwright. It covers capture, editing, retrying, confirming and canceling scores, a complete double-6 game, switching games, reloading the app and the standalone scanner. Set `PORTABLE=1` to exercise the built file. Set `REFERENCE` to the original 1500 × 2000 example JPEG to enable the four-tile checks. The image is excluded from the app and repository.
 
 To evaluate new photos on the packaged app, create a JSON object mapping filenames to independently counted totals, such as `{"table.jpg":31,"tray.jpg":82}`. Run `node tests/photos.mjs path/to/photos path/to/totals.json`. It reports exact totals, reviews and unflagged errors. Include failures and frames needing review when measuring overall accuracy.
 

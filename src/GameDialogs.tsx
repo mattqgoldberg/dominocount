@@ -11,7 +11,7 @@ import {
   Trash2,
   Trophy,
 } from 'lucide-react'
-import { Domino, Modal, Editor } from './Review'
+import { HandGrid, Modal, Editor } from './Review'
 import {
   blanks,
   defaults,
@@ -20,7 +20,6 @@ import {
   leading,
   points,
   hasScores,
-  tilePoints,
   type Cell,
   type Entry,
   type Game,
@@ -261,14 +260,7 @@ export function ScoreEditor({
                 Add tile
               </button>
             </div>
-            <div className="hand-grid">
-              {tiles.map((pair, i) => (
-                <button key={i} aria-label={'Edit tile ' + (i + 1)} type="button" onClick={() => setEdit(i)}>
-                  <Domino reading={{ values: pair }} />
-                  {tilePoints(pair, game.blank)}
-                </button>
-              ))}
-            </div>
+            <HandGrid readings={tiles.map((values) => ({ values }))} blank={game.blank} select={setEdit} />
             {manual && <p className="helper">Saving a manual score replaces the tile list.</p>}
           </div>
         )}

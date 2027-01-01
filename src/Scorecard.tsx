@@ -634,8 +634,8 @@ export function Scorecard() {
               <div>
                 <strong>One hand at a time</strong>
                 <p>
-                  Tap Scan beside a player. Spread their leftover tiles face up, aim straight down and
-                  capture. Clear readings go straight to the scorecard. Review uncertain counts before saving.
+                  Tap Scan beside a player. Spread their tiles face up and tap Capture score. Check the labels
+                  on the photo, then confirm the score, edit the tiles or retry.
                 </p>
               </div>
             </div>

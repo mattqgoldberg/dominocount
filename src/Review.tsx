@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
 import { Check, Minus, Plus, Trash2, X, RotateCcw } from 'lucide-react'
 import { faces, patterns } from './patterns'
+import { tilePoints } from './game'
 import { whole, sum, type Reading, type Pair, type Crop } from './scanner'
 
 export function Domino({ reading, large = false }: { reading: Reading; large?: boolean }) {
@@ -30,6 +31,27 @@ export function Domino({ reading, large = false }: { reading: Reading; large?: b
         ))
       })}
     </svg>
+  )
+}
+
+export function HandGrid({
+  readings,
+  blank,
+  select,
+}: {
+  readings: Reading[]
+  blank: number
+  select: (i: number) => void
+}) {
+  return (
+    <div className="hand-grid">
+      {readings.map((r, i) => (
+        <button key={i} aria-label={'Edit tile ' + (i + 1)} type="button" onClick={() => select(i)}>
+          <Domino reading={r} />
+          {tilePoints(r.values, blank)}
+        </button>
+      ))}
+    </div>
   )
 }
 

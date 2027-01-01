@@ -89,10 +89,10 @@ export function draw(source: HTMLVideoElement | HTMLImageElement | Picture, maxE
 }
 
 const retry = 'Try uploading a clear photo or opening the camera again.'
-export function useScanner(onCapture?: (tiles: Pair[]) => void) {
+export function useScanner(openCameraOnMount: boolean) {
   const [result, setResult] = useState(empty)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(!onCapture)
+  const [busy, setBusy] = useState(!openCameraOnMount)
   const [opening, setOpening] = useState(false)
   const [canFlip, setCanFlip] = useState(false)
   const [crop, setCrop] = useState(whole)
@@ -132,7 +132,6 @@ export function useScanner(onCapture?: (tiles: Pair[]) => void) {
     source: Exclude<Source, 'live'>,
     area = whole,
     history: string[] = [],
-    fresh = false,
   ) {
     const id = stop()
     setBusy(true)
@@ -170,15 +169,6 @@ export function useScanner(onCapture?: (tiles: Pair[]) => void) {
       }
       previous.current = next
       setResult(next)
-      if (
-        fresh &&
-        onCapture &&
-        next.readings.length &&
-        !next.warning &&
-        !next.readings.some((r) => r.tile?.uncertain || sum(r.values) === 0)
-      ) {
-        onCapture(next.readings.map((r) => r.values))
-      }
     } catch {
       if (id === generation.current) {
         setError('Could not scan this image. ' + retry)
@@ -199,8 +189,7 @@ export function useScanner(onCapture?: (tiles: Pair[]) => void) {
       const img = new Image()
       img.src = url
       await img.decode()
-      if (id === generation.current)
-        await still(draw(img, 3600), file ? 'photo' : 'sample', whole, [], !!file)
+      if (id === generation.current) await still(draw(img, 3600), file ? 'photo' : 'sample')
     } catch {
       if (id !== generation.current) return
       setResult(previous.current)
@@ -292,7 +281,7 @@ export function useScanner(onCapture?: (tiles: Pair[]) => void) {
   }
 
   useEffect(() => {
-    if (onCapture) void startCamera()
+    if (openCameraOnMount) void startCamera()
     else void loadPhoto()
     function release() {
       if (stream.current) close()
@@ -311,7 +300,7 @@ export function useScanner(onCapture?: (tiles: Pair[]) => void) {
 
   function capture() {
     if (video.current?.readyState && video.current.videoWidth)
-      void still(draw(video.current, 3000), 'camera', whole, recent.current, true)
+      void still(draw(video.current, 3000), 'camera', whole, recent.current)
   }
 
   function update(readings: Reading[]) {

@@ -28,7 +28,7 @@ import {
   X,
 } from 'lucide-react'
 import { useScanner, sum, total, type Reading, type Pair } from './scanner'
-import { CanvasImage, CropDialog, Domino, Editor, Modal } from './Review'
+import { CanvasImage, CropDialog, Domino, Editor, HandGrid, Modal } from './Review'
 
 const key = 'pipcount.scans.v1'
 type Saved = { id: number; pairs: Pair[] }
@@ -67,6 +67,20 @@ function Marks({
   onClick: (i: number) => void
   live: boolean
 }) {
+  const pips = live ? [] : readings.flatMap((r) => r.tile?.sides.flat() ?? [])
+  const badges: { x: number; y: number }[] = []
+  // If a label would cover a pip, try the other end of the divider.
+  function crowded(x: number, y: number) {
+    const radius = width * 0.035
+    return (
+      x < 0 ||
+      x > width ||
+      y < 0 ||
+      y > height ||
+      badges.some((p) => Math.hypot(p.x - x, p.y - y) < 2 * radius) ||
+      pips.some((p) => Math.hypot(p.x - x, p.y - y) < p.radius + radius)
+    )
+  }
   return (
     <div className="marks">
       {readings.map(({ tile, values, edited }, i) => {
@@ -75,11 +89,12 @@ function Marks({
         const angle = Math.atan2(along.y, along.x)
         const a = Math.hypot(along.x, along.y) * 1.085,
           b = Math.hypot(across.x, across.y) * 0.59
-        const vertical = Math.abs(along.y) > Math.abs(along.x)
-        const edgeX = vertical ? (across.x * b) / Math.hypot(across.x, across.y) : 0
-        const edgeY = vertical ? (across.y * b) / Math.hypot(across.x, across.y) : 0
-        const tagX = vertical ? x + Math.abs(edgeX) : x + Math.sin(angle) * b
-        const tagY = vertical ? y + edgeY * Math.sign(edgeX) : y - Math.cos(angle) * b
+        const dx = Math.sin(angle) * b
+        const dy = -Math.cos(angle) * b
+        const side = !live && crowded(x + dx, y + dy) ? (crowded(x - dx, y - dy) ? 0 : -1) : 1
+        const tagX = x + side * dx
+        const tagY = y + side * dy
+        badges.push({ x: tagX, y: tagY })
         return (
           <button
             key={i}
@@ -134,16 +149,13 @@ export function Scanner({
   game?: Game
   assign?: (player: number, tiles: Pair[]) => void
 }) {
-  const scanner = useScanner(
-    target
-      ? (tiles) => {
-          if (!target.replace) target.apply(tiles)
-        }
-      : undefined,
-  )
+  const scanner = useScanner(!!target)
   const { result, live, opening, busy, error } = scanner
   const { width, height, source, readings, picture, warning } = result
-  const [dialog, setDialog] = useState<'assign' | 'help' | 'history' | 'crop' | 'edit' | 'zoom' | null>(null)
+  const reviewing = !!target && !!picture && !live && !opening
+  const [dialog, setDialog] = useState<
+    'assign' | 'help' | 'history' | 'crop' | 'tiles' | 'edit' | 'zoom' | null
+  >(null)
   const [edit, setEdit] = useState(-1)
   const [active, setActive] = useState(-1)
   const [marks, setMarks] = useState(true)
@@ -176,6 +188,7 @@ export function Scanner({
   }
   function change(next: Reading[]) {
     scanner.update(next)
+    setMarks(true)
     setSavedId(null)
     close()
   }
@@ -202,19 +215,9 @@ export function Scanner({
     setSavedId(null)
     setActive(-1)
     setMarks(true)
+    if (picture && target) window.scrollTo(0, 0)
     if (list.current) list.current.scrollTop = 0
   }, [picture])
-  const accept = () => (
-    <button
-      className="primary accept"
-      onClick={() => target?.apply(pairs)}
-      disabled={busy || opening || !pairs.length}
-    >
-      <Check />
-      {target?.replace ? 'Replace with ' : 'Use '}
-      {score} {score === 1 ? 'point' : 'points'}
-    </button>
-  )
   const overlay = (
     <Marks
       blank={target?.blank}
@@ -260,7 +263,7 @@ export function Scanner({
           </div>
         </nav>
       </header>
-      <main className={'container' + (target ? ' player-scan' : '')}>
+      <main className={'container' + (target ? ' player-scan' : '') + (reviewing ? ' reviewing' : '')}>
         <div className="intro">
           {target ? (
             <>
@@ -268,11 +271,13 @@ export function Scanner({
                 {target.player} <span>· Double {target.engine}</span>
               </h1>
               <p>
-                {picture && !live
-                  ? 'Check the tiles before saving this score.'
-                  : target.replace
-                    ? 'Capture a new hand to review the replacement score.'
-                    : 'Capture only this player’s tiles. Clear scans save automatically.'}
+                {reviewing
+                  ? !pairs.length
+                    ? 'Check that the whole hand is in the photo.'
+                    : target.replace
+                      ? 'Check the labels. Confirming will replace the previous score.'
+                      : 'Check each label. Tap a tile to correct it.'
+                  : 'Capture this player’s tiles, then review the score.'}
               </p>
             </>
           ) : (
@@ -308,13 +313,23 @@ export function Scanner({
               )}
               <div className="topbar">
                 <span className="mode">
-                  {live ? <i /> : sample ? <ScanLine /> : <ImageIcon />}
-                  {target && sample ? 'Score scan' : mode}
+                  {reviewing ? <Layers /> : live ? <i /> : sample ? <ScanLine /> : <ImageIcon />}
+                  {reviewing ? countLabel : target && sample ? 'Score scan' : mode}
                 </span>
                 <div>
                   {live && scanner.canFlip && (
                     <button className="glass" title="Switch camera" onClick={() => scanner.startCamera(true)}>
                       <SwitchCamera />
+                    </button>
+                  )}
+                  {reviewing && (
+                    <button
+                      className="glass"
+                      title={source === 'camera' ? 'Upload photo' : 'Open camera'}
+                      disabled={busy}
+                      onClick={() => (source === 'camera' ? pickPhoto() : scanner.startCamera())}
+                    >
+                      {source === 'camera' ? <Upload /> : <Camera />}
                     </button>
                   )}
                   {!live && picture && (
@@ -375,61 +390,91 @@ export function Scanner({
                 e.target.value = ''
               }}
             />
-            <div className="capture-actions">
-              {live ? (
-                <button className="primary" onClick={scanner.capture} disabled={busy || opening}>
-                  <Camera />
-                  {target ? 'Capture score' : 'Capture scan'}
-                </button>
-              ) : (
-                !opening && (
-                  <button
-                    className="primary"
-                    onClick={() => (nativePhoto ? pickPhoto(true) : scanner.startCamera())}
-                    disabled={busy}
-                  >
-                    <Camera />
-                    {nativePhoto ? 'Take photo' : source === 'camera' ? 'Scan again' : 'Open camera'}
-                  </button>
-                )
-              )}
-              {target && live && (
-                <button
-                  className="secondary pick"
-                  title="Upload photo"
-                  aria-label="Upload photo"
-                  disabled={busy}
-                  onClick={() => pickPhoto()}
-                >
-                  <Upload />
-                </button>
-              )}
-              {live || opening ? (
-                <button
-                  className="secondary"
-                  disabled={busy}
-                  onClick={target && !scanner.original.current ? back : scanner.close}
-                >
-                  <X />
-                  Cancel
-                </button>
-              ) : (
-                <button className="secondary" disabled={busy} onClick={() => pickPhoto()}>
-                  <Upload />
-                  Upload photo
-                </button>
-              )}
-            </div>
-            {target && !live && !!readings.length && (
+            {reviewing ? (
               <div className="scan-commit">
-                {warning && (
-                  <div className="notice">
+                {!busy && (warning || !readings.length || hasBlank) && (
+                  <div className="notice" role="status">
                     <TriangleAlert />
-                    Verify the marked tiles and add any missed tiles.
+                    <span>
+                      {!readings.length
+                        ? 'No tiles found. Retry or use Edit to add a tile.'
+                        : warning && 'Check for missed or unclear tiles. '}
+                      {hasBlank && 'Double blank counts as ' + target.blank + ' points.'}
+                    </span>
                   </div>
                 )}
-                {hasBlank && <p>Double blank counts as {target.blank} points.</p>}
-                {accept()}
+                <div className="review-actions">
+                  <button
+                    className="secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      source === 'photo'
+                        ? pickPhoto(input.current?.hasAttribute('capture'))
+                        : scanner.startCamera()
+                    }
+                  >
+                    <RefreshCw />
+                    Retry
+                  </button>
+                  <button className="secondary" disabled={busy} onClick={() => setDialog('tiles')}>
+                    <Pencil />
+                    Edit
+                  </button>
+                  <button
+                    className="primary confirm"
+                    disabled={busy || !pairs.length}
+                    onClick={() => target.apply(pairs)}
+                  >
+                    <Check />
+                    Confirm{pairs.length > 0 && ' ' + score + (score === 1 ? ' pt' : ' pts')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="capture-actions">
+                {live ? (
+                  <button className="primary" onClick={scanner.capture} disabled={busy || opening}>
+                    <Camera />
+                    {target ? 'Capture score' : 'Capture scan'}
+                  </button>
+                ) : (
+                  !opening && (
+                    <button
+                      className="primary"
+                      onClick={() => (nativePhoto ? pickPhoto(true) : scanner.startCamera())}
+                      disabled={busy}
+                    >
+                      <Camera />
+                      {nativePhoto ? 'Take photo' : source === 'camera' ? 'Scan again' : 'Open camera'}
+                    </button>
+                  )
+                )}
+                {target && live && (
+                  <button
+                    className="secondary pick"
+                    title="Upload photo"
+                    aria-label="Upload photo"
+                    disabled={busy}
+                    onClick={() => pickPhoto()}
+                  >
+                    <Upload />
+                  </button>
+                )}
+                {live || opening ? (
+                  <button
+                    className="secondary"
+                    disabled={busy}
+                    onClick={target && !scanner.original.current ? back : scanner.close}
+                  >
+                    <X />
+                    Cancel
+                  </button>
+                ) : (
+                  <button className="secondary" disabled={busy} onClick={() => pickPhoto()}>
+                    <Upload />
+                    Upload photo
+                  </button>
+                )}
               </div>
             )}
             {error && (
@@ -457,13 +502,15 @@ export function Scanner({
                 {busy ? 'Scanning' : countLabel}
               </span>
             </div>
-            {warning && !busy && !live && !!readings.length && (
+            {warning && !busy && !live && !reviewing && !!readings.length && (
               <div className="notice">
                 <TriangleAlert />
                 <span>Check the count. Some tiles may be cut off, covered or unclear.</span>
               </div>
             )}
-            {hasBlank && <div className="notice">Double blank counts as {target.blank} points.</div>}
+            {hasBlank && !reviewing && (
+              <div className="notice">Double blank counts as {target.blank} points.</div>
+            )}
             <div className="breakdown">
               <div className="list-title">
                 <h2>Tile breakdown</h2>
@@ -513,48 +560,48 @@ export function Scanner({
                 )}
               </div>
             </div>
-            <div className="save">
-              {game && !live && !sample && !!pairs.length && (
-                <button
-                  className="primary assign-score"
-                  disabled={busy || opening}
-                  onClick={() => setDialog('assign')}
-                >
-                  <Plus />
-                  Add to scorecard
-                </button>
-              )}
-              {target ? (
-                !live && !!pairs.length && accept()
-              ) : live ? (
-                <button className="secondary" onClick={scanner.capture} disabled={busy || opening}>
-                  <ScanLine />
-                  Capture to review
-                </button>
-              ) : (
-                <button
-                  className={'save-btn' + (hasSaved ? ' saved' : '')}
-                  disabled={busy || !readings.length}
-                  onClick={save}
-                >
-                  {hasSaved ? (
-                    <>
-                      <Check />
-                      Saved to history
-                      <ArrowRight />
-                    </>
-                  ) : (
-                    <>
-                      <Bookmark />
-                      Save scan
-                    </>
-                  )}
-                </button>
-              )}
-              {storageError && (
-                <small role="alert">Device storage unavailable. This change could not be saved.</small>
-              )}
-            </div>
+            {!target && (
+              <div className="save">
+                {game && !live && !sample && !!pairs.length && (
+                  <button
+                    className="primary assign-score"
+                    disabled={busy || opening}
+                    onClick={() => setDialog('assign')}
+                  >
+                    <Plus />
+                    Add to scorecard
+                  </button>
+                )}
+                {live ? (
+                  <button className="secondary" onClick={scanner.capture} disabled={busy || opening}>
+                    <ScanLine />
+                    Capture to review
+                  </button>
+                ) : (
+                  <button
+                    className={'save-btn' + (hasSaved ? ' saved' : '')}
+                    disabled={busy || !readings.length}
+                    onClick={save}
+                  >
+                    {hasSaved ? (
+                      <>
+                        <Check />
+                        Saved to history
+                        <ArrowRight />
+                      </>
+                    ) : (
+                      <>
+                        <Bookmark />
+                        Save scan
+                      </>
+                    )}
+                  </button>
+                )}
+                {storageError && (
+                  <small role="alert">Device storage unavailable. This change could not be saved.</small>
+                )}
+              </div>
+            )}
           </section>
         </div>
         {!target && !live && !sample && (
@@ -670,6 +717,22 @@ export function Scanner({
             </>
           )}
           {storageError && <small role="alert">Unable to update history.</small>}
+        </Modal>
+      )}
+      {dialog === 'tiles' && target && (
+        <Modal title="Edit tiles" close={close}>
+          {!!readings.length && (
+            <>
+              <p>Choose a tile to change its pips or remove it.</p>
+              <HandGrid readings={readings} blank={target.blank} select={beginEdit} />
+            </>
+          )}
+          <div className="actions">
+            <button className="secondary" onClick={() => beginEdit(-1)}>
+              <Plus />
+              Add tile
+            </button>
+          </div>
         </Modal>
       )}
       {dialog === 'edit' && (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { points, tilePoints, type Game } from './game'
+import { doubles, points, tilePoints, type Game } from './game'
 import {
   ArrowLeft,
   ArrowRight,
@@ -567,7 +567,7 @@ export function Scanner({
       {dialog === 'assign' && game && (
         <Modal title="Add to scorecard" close={close}>
           <p>
-            Double {game.start - game.round} · {points(pairs, game.blank)} points for this hand
+            Double {doubles(game)[game.round]} · {points(pairs, game.blank)} points for this hand
             {game.blank && pairs.some((p) => sum(p) === 0)
               ? ' including ' + game.blank + ' for double blank'
               : ''}

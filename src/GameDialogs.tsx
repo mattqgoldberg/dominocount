@@ -14,6 +14,7 @@ import {
 import { Domino, Modal, Editor } from './Review'
 import {
   blanks,
+  doubles,
   sets,
   leading,
   points,
@@ -162,7 +163,7 @@ export function Setup({
         <p className="helper">
           {underway
             ? 'Applies to all scanned hands in this game. Manual scores stay as entered.'
-            : 'Play ' + (start + 1) + ' rounds, ending with double-blank. Lowest total wins.'}
+            : 'Play up to ' + (start + 1) + ' rounds. You can skip unavailable doubles.'}
         </p>
         <button className="primary">
           {fresh ? (
@@ -230,7 +231,7 @@ export function ScoreEditor({
         }}
       >
         <label className="score-field">
-          Round {cell.round + 1} · Double {game.start - cell.round}
+          Round {cell.round + 1} · Double {doubles(game)[cell.round]}
           <input
             type="text"
             autoFocus={entry === null}
@@ -337,7 +338,12 @@ export function GameHistory({
                         leading(g)
                           .map((j) => g.names[j])
                           .join(' & ')
-                      : 'Round ' + (g.round + 1) + ' of ' + (g.start + 1)}
+                      : 'Round ' +
+                        (g.round + 1) +
+                        ' of ' +
+                        g.rows.length +
+                        ' · Double ' +
+                        doubles(g)[g.round]}
                   </small>
                   <time>
                     {new Date(g.updated).toLocaleString(undefined, {

@@ -10,11 +10,12 @@ The scanner adds the pips on white, face-up dominoes with dark center lines. It 
 
 ## Keep score
 
-You can start immediately with four players. Choose **Edit players** to name the players and adjust the count from two to eight. The scorecard supports double-12, double-9 and double-6 starts. The default game runs for 13 rounds from double-12 through double-blank.
+You can start immediately with four players. Choose **Edit players** to name the players and adjust the count from two to eight. The scorecard supports double-12, double-9 and double-6 starts. A double-12 game has up to 13 rounds, including double-blank.
 
 - Tap **0** when someone goes out. Tap the pencil to enter a score manually.
 - Scan one player's hand at a time. Review flagged results, replacements and double blanks before saving. Use **Undo** to reverse a recent entry or tap a score in the table to correct it. Saved hands retain the tile values. Replacing a scan with a manual score discards those tile values.
-- After every player has a score, choose **Next round**. A missing score is different from zero. The trophy tracks the low score across completed rounds, and **Finish game** shows the winner or a tie.
+- Tap the current double above the players to choose any unplayed double. **Skip double** moves past an unavailable double before scoring. Skipped doubles are marked on the scorecard and can be played later. If a hand has partial scores, you can confirm moving them to a different double.
+- After every player has a score, choose **Next round** or **Choose round** to jump straight to another double. A missing score is different from zero. The trophy tracks the low score across completed rounds, and **Finish game** shows the winner or a tie.
 - The default [double-blank rule](https://www.sca-rv-club.com/app/download/756643023/Mexican%2BTrain%2BDominoes.pdf#page=2) is 50 points. **Game settings** also offers 25 or 0. Changing this rule recalculates scanned hands in the game. Manual scores stay as entered.
 - Games autosave to this browser. **History** lets you reopen or delete games. Starting a new game keeps scored games in history. Clearing browser data removes scores. There is no account or cross-device sync.
 

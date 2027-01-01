@@ -9,6 +9,8 @@ export type Game = Settings & {
   updated: number
   round: number
   finished: boolean
+  // Rows stay in playing order. Older saves always used the full descending set.
+  doubles?: number[]
   rows: Entry[][]
 }
 export const bookKey = 'pipcount.games.v1'
@@ -20,6 +22,12 @@ export const defaults: Settings = {
   blank: 50,
 }
 
+export function allDoubles(start: number) {
+  return Array.from({ length: start + 1 }, (_, i) => start - i)
+}
+export function doubles(game: Game) {
+  return game.doubles ?? allDoubles(game.start)
+}
 export function createGame(settings: Settings = defaults, id = Date.now()): Game {
   const { names, start, blank } = settings
   return {
@@ -30,7 +38,7 @@ export function createGame(settings: Settings = defaults, id = Date.now()): Game
     blank,
     round: 0,
     finished: false,
-    rows: Array.from({ length: start + 1 }, () => names.map(() => null)),
+    rows: allDoubles(start).map(() => names.map(() => null)),
   }
 }
 export function tilePoints([a, b]: Pair, blank: number) {
@@ -67,14 +75,41 @@ export function record(game: Game, { player, round }: Cell, entry: Entry): Game 
 }
 export function advance(game: Game): Game {
   if (game.finished || game.rows[game.round].includes(null)) return game
-  const finished = game.round === game.start
+  const finished = game.round === game.rows.length - 1
   return { ...game, round: finished ? game.round : game.round + 1, finished, updated: Date.now() }
+}
+// A completed hand stays on its double. An empty or partially entered hand
+// can change its double without shifting any of the completed hands.
+export function chooseDouble(game: Game, value: number): Game {
+  if (game.finished || !Number.isInteger(value) || value < 0 || value > game.start) return game
+  const order = doubles(game)
+  const round = game.round + Number(!game.rows[game.round].includes(null))
+  if (order[game.round] === value || order.slice(0, round).includes(value)) return game
+  const remaining = order.slice(round).filter((n) => n < value)
+  const next = [...order.slice(0, round), value, ...remaining]
+  const rows = next.map((_, i) => game.rows[i] ?? game.names.map(() => null))
+  return { ...game, doubles: next, rows, round, updated: Date.now() }
+}
+export function skipRound(game: Game): Game {
+  if (game.finished || game.rows[game.round].some((v) => v !== null)) return game
+  const order = doubles(game)
+  const next = order[game.round + 1]
+  if (next !== undefined) return chooseDouble(game, next)
+  if (game.round === 0) return game
+  return {
+    ...game,
+    doubles: order.slice(0, -1),
+    rows: game.rows.slice(0, -1),
+    round: game.round - 1,
+    finished: true,
+    updated: Date.now(),
+  }
 }
 export function hasScores(game: Game) {
   return game.rows.some((row) => row.some((v) => v !== null))
 }
 export function configure(game: Game, settings: Settings, slots: (number | null)[]): Game {
-  if (!hasScores(game)) return createGame(settings, game.id)
+  if (!hasScores(game) && settings.start !== game.start) return createGame(settings, game.id)
   // Player names can change. Their existing columns must follow them.
   const rows = game.rows.map((row) => slots.map((i) => (i === null ? null : row[i])))
   return { ...game, names: settings.names, blank: settings.blank, rows, updated: Date.now() }
@@ -106,11 +141,15 @@ export function validGame(g: Game) {
     blanks.includes(g.blank) &&
     Number.isInteger(g.round) &&
     g.round >= 0 &&
-    g.round <= g.start &&
-    typeof g.finished === 'boolean' &&
-    (!g.finished || g.round === g.start) &&
     Array.isArray(g.rows) &&
-    g.rows.length === g.start + 1 &&
+    g.round < g.rows.length &&
+    typeof g.finished === 'boolean' &&
+    (!g.finished || g.round === g.rows.length - 1) &&
+    (g.doubles === undefined ||
+      (Array.isArray(g.doubles) &&
+        g.doubles.every((n) => Number.isInteger(n) && n >= 0 && n <= g.start) &&
+        new Set(g.doubles).size === g.doubles.length)) &&
+    g.rows.length === doubles(g).length &&
     g.rows.every(
       (row, r) =>
         Array.isArray(row) &&

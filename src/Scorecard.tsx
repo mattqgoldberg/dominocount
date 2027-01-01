@@ -4,6 +4,7 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   CircleHelp,
   CloudOff,
@@ -13,6 +14,7 @@ import {
   Plus,
   ScanLine,
   Settings2,
+  SkipForward,
   Trophy,
   Users,
   X,
@@ -24,6 +26,10 @@ import { Scanner } from './ScannerView'
 import { Seat, Setup, GameHistory, ScoreEditor, palette } from './GameDialogs'
 import {
   bookKey,
+  allDoubles,
+  doubles,
+  chooseDouble,
+  skipRound,
   createGame,
   record,
   hasScores,
@@ -65,8 +71,78 @@ function RoundTile({ n }: { n: number }) {
   ][n]
   return <Domino reading={{ values: [n, n], colors: [color, color] }} />
 }
+function RoundPicker({
+  game,
+  close,
+  choose,
+}: {
+  game: Game
+  close: () => void
+  choose: (value: number) => void
+}) {
+  const [moveTo, setMoveTo] = useState<number | null>(null)
+  const order = doubles(game)
+  const active = order[game.round]
+  const row = game.rows[game.round]
+  const complete = !row.includes(null)
+  const partial = !complete && row.some((v) => v !== null)
+  if (moveTo !== null) {
+    return (
+      <Modal title="Move scores?" close={close}>
+        <p>
+          Move the scores already entered for double {active} to double {moveTo}? Earlier rounds will stay as
+          they are.
+        </p>
+        <div className="actions">
+          <button className="secondary" onClick={() => setMoveTo(null)}>
+            Go back
+          </button>
+          <button className="primary" onClick={() => choose(moveTo)}>
+            Move scores
+          </button>
+        </div>
+      </Modal>
+    )
+  }
+  return (
+    <Modal title={complete ? 'Choose next round' : 'Choose round'} close={close}>
+      <p>Pick the double on the table. You can come back to skipped doubles later.</p>
+      <div className="double-grid">
+        {allDoubles(game.start).map((n) => {
+          const index = order.indexOf(n)
+          const current = n === active
+          const played = index >= 0 && index < game.round
+          const status = current
+            ? 'Current'
+            : played
+              ? 'Played'
+              : index < 0
+                ? 'Skipped'
+                : index === game.round + 1
+                  ? 'Next'
+                  : ''
+          return (
+            <button
+              key={n}
+              disabled={played || current}
+              aria-current={current ? 'step' : undefined}
+              aria-label={'Double ' + n + (status ? ', ' + status.toLowerCase() : '')}
+              onClick={() => (partial ? setMoveTo(n) : choose(n))}
+            >
+              <RoundTile n={n} />
+              <b>{n === 0 ? 'Double blank' : n}</b>
+              <small>{status}</small>
+            </button>
+          )
+        })}
+      </div>
+    </Modal>
+  )
+}
+
 function ScoreTable({ game, edit }: { game: Game; edit: (c: Cell) => void }) {
   const values = totals(game)
+  const order = doubles(game)
   return (
     <section className="panel sheet">
       <div className="panel-heading">
@@ -103,38 +179,47 @@ function ScoreTable({ game, edit }: { game: Game; edit: (c: Cell) => void }) {
                 </td>
               ))}
             </tr>
-            {game.rows.map((row, r) => {
-              const n = game.start - r,
-                active = r === game.round && !game.finished
+            {allDoubles(game.start).map((n) => {
+              const r = order.indexOf(n)
+              const active = r === game.round && !game.finished
               return (
-                <tr key={r} className={active ? 'current-round' : ''}>
+                <tr key={n} className={active ? 'current-round' : r < 0 ? 'skipped-round' : ''}>
                   <th scope="row" aria-label={'Double ' + n}>
                     <span className="engine">
                       <RoundTile n={n} />
                       {n}
                     </span>
                   </th>
-                  {row.map((v, i) => (
-                    <td key={i}>
-                      {r > game.round ? (
-                        <span className="future">–</span>
-                      ) : (
-                        <button
-                          className={v === null ? 'vacant' : ''}
-                          aria-label={
-                            game.names[i] +
-                            ', double ' +
-                            n +
-                            ', ' +
-                            (v === null ? 'enter score' : points(v, game.blank) + ' points')
-                          }
-                          onClick={() => edit({ round: r, player: i })}
-                        >
-                          {v === null ? <Plus /> : points(v, game.blank)}
-                        </button>
-                      )}
+                  {r < 0 ? (
+                    <td colSpan={game.names.length}>
+                      <span>
+                        <SkipForward />
+                        Skipped
+                      </span>
                     </td>
-                  ))}
+                  ) : (
+                    game.rows[r].map((v, i) => (
+                      <td key={i}>
+                        {r > game.round ? (
+                          <span className="future">–</span>
+                        ) : (
+                          <button
+                            className={v === null ? 'vacant' : ''}
+                            aria-label={
+                              game.names[i] +
+                              ', double ' +
+                              n +
+                              ', ' +
+                              (v === null ? 'enter score' : points(v, game.blank) + ' points')
+                            }
+                            onClick={() => edit({ round: r, player: i })}
+                          >
+                            {v === null ? <Plus /> : points(v, game.blank)}
+                          </button>
+                        )}
+                      </td>
+                    ))
+                  )}
                 </tr>
               )
             })}
@@ -150,7 +235,7 @@ export function Scorecard() {
   const [initial] = useState(readGames)
   const [games, setGames] = useState(initial.games)
   const [storageError, setStorageError] = useState(initial.error)
-  const [dialog, setDialog] = useState<'setup' | 'new' | 'games' | 'help' | null>(null)
+  const [dialog, setDialog] = useState<'setup' | 'new' | 'games' | 'help' | 'round' | null>(null)
   const [editing, setEditing] = useState<Cell | null>(null)
   const [scanning, setScanning] = useState<Cell | null>(null)
   const [solo, setSolo] = useState(location.hash === '#scanner')
@@ -161,7 +246,11 @@ export function Scorecard() {
   const leaders = leading(game)
   const count = rows[round].filter((v) => v !== null).length
   const complete = count === names.length
-  const final = round === start
+  const order = doubles(game)
+  const engine = order[round]
+  const final = round === order.length - 1
+  const canPick = !finished && round < start
+  const canSkip = count === 0 && (!final || round > 0)
   function close() {
     setDialog(null)
     setEditing(null)
@@ -197,6 +286,11 @@ export function Scorecard() {
   function update(next: Game) {
     store([next, ...previous])
     close()
+  }
+  function changeRound(next: Game) {
+    update(next)
+    notify(next.finished ? 'Game complete' : 'Starting double ' + doubles(next)[next.round], game)
+    window.scrollTo(0, 0)
   }
   function save(cell: Cell, entry: Entry) {
     update(record(game, cell, entry))
@@ -241,7 +335,7 @@ export function Scorecard() {
         back={() => setScanning(null)}
         target={{
           player: names[scanning.player],
-          engine: start - scanning.round,
+          engine: order[scanning.round],
           blank,
           replace: rows[scanning.round][scanning.player] !== null,
           apply: (tiles) => save(scanning, tiles),
@@ -293,7 +387,7 @@ export function Scorecard() {
           <img src={train} alt="" className="train" />
           <div className="journey-copy">
             <div className="round-label">
-              {finished ? 'Game complete' : 'Round ' + (round + 1) + ' of ' + (start + 1)}
+              {finished ? 'Game complete' : 'Round ' + (round + 1) + ' of ' + order.length}
             </div>
             <h1>Mexican Train</h1>
             <div className="round-info">
@@ -304,8 +398,17 @@ export function Scorecard() {
                 </>
               ) : (
                 <>
-                  <RoundTile n={start - round} />
-                  <b>Double {start - round}</b>
+                  <button
+                    className="choose-round"
+                    aria-haspopup="dialog"
+                    aria-label={'Choose round, double ' + engine}
+                    disabled={!canPick}
+                    onClick={() => open('round')}
+                  >
+                    <RoundTile n={engine} />
+                    <b>Double {engine}</b>
+                    {canPick && <ChevronDown />}
+                  </button>
                   <i />
                   <span className="n-scored">
                     {count} of {names.length} scored
@@ -410,24 +513,36 @@ export function Scorecard() {
                 </button>
               ) : (
                 <>
-                  <button
-                    className="primary advance"
-                    disabled={!complete}
-                    onClick={() => {
-                      update(advance(game))
-                      notify(final ? 'Game complete' : 'Starting double ' + (start - round - 1), game)
-                      window.scrollTo(0, 0)
-                    }}
-                  >
-                    {final ? 'Finish game' : 'Next round'}
-                    {final ? <Trophy /> : <ArrowRight />}
-                  </button>
+                  <div className="round-actions">
+                    <button
+                      className="primary advance"
+                      disabled={!complete}
+                      onClick={() => changeRound(advance(game))}
+                    >
+                      {final ? 'Finish game' : 'Next round'}
+                      {final ? <Trophy /> : <ArrowRight />}
+                    </button>
+                    {canSkip && (
+                      <button className="secondary" onClick={() => changeRound(skipRound(game))}>
+                        <SkipForward />
+                        Skip double {engine}
+                      </button>
+                    )}
+                    {complete && canPick && (
+                      <button className="secondary" onClick={() => open('round')}>
+                        Choose round
+                        <ChevronDown />
+                      </button>
+                    )}
+                  </div>
                   <p>
                     {complete
                       ? final
                         ? 'All scores are in.'
-                        : 'Up next · Double ' + (start - round - 1)
-                      : 'Tap 0 for a player who went out.'}
+                        : 'Up next · Double ' + order[round + 1]
+                      : canSkip && final
+                        ? 'Skipping this last double ends the game.'
+                        : 'Tap 0 for a player who went out.'}
                   </p>
                 </>
               )}
@@ -470,6 +585,9 @@ export function Scorecard() {
             <X />
           </button>
         </div>
+      )}
+      {dialog === 'round' && (
+        <RoundPicker game={game} close={close} choose={(value) => changeRound(chooseDouble(game, value))} />
       )}
       {(dialog === 'setup' || dialog === 'new') && (
         <Setup
@@ -536,8 +654,9 @@ export function Scorecard() {
               <div>
                 <strong>Lowest total wins</strong>
                 <p>
-                  Play from double {start} down to double blank. Each pip counts once. A double blank scores{' '}
-                  {blank} points in this game. The trophy tracks completed rounds.
+                  Tap the double at the top to pick a round, or use Skip before scoring if nobody has that
+                  double. Skipped rounds add no points. Each pip counts once. A double blank scores {blank}{' '}
+                  points in this game. The trophy tracks completed rounds.
                 </p>
               </div>
             </div>

@@ -917,13 +917,10 @@
     font-weight: 680;
   }
   .round-info {
-    grid-template-areas: 'tile title' 'scored scored';
+    grid-template-areas: 'tile tile' 'scored scored';
   }
-  .round-info .domino {
+  .round-info .choose-round {
     grid-area: tile;
-  }
-  .round-info b {
-    grid-area: title;
   }
   .panels {
     gap: 14px;
@@ -1114,5 +1111,162 @@
   }
   .engine .domino {
     width: 28px;
+  }
+}
+
+.choose-round {
+  background: #ffffffb8;
+  border: 1px solid #c2ddca;
+  color: #166348;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  min-height: 40px;
+  box-shadow: 0 1px 2px #0b41280a;
+}
+.choose-round:enabled:hover {
+  background: white;
+  border-color: #86ba9e;
+}
+.choose-round svg:last-child,
+.round-actions svg {
+  height: 17px;
+  width: 17px;
+}
+.round-actions {
+  display: flex;
+  gap: 10px;
+}
+.round-actions .secondary,
+.round-actions .primary {
+  flex: 1;
+  white-space: nowrap;
+  height: 49px;
+  padding: 0 10px;
+  gap: 7px;
+  font-size: 15px;
+}
+.round-actions .secondary {
+  color: var(--green);
+  border-color: #c7dccf;
+}
+.double-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.double-grid button {
+  border-radius: 13px;
+  border: 1px solid #dfe7e0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 0 6px;
+  min-height: 86px;
+}
+.double-grid b {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.double-grid small {
+  font-size: 12px;
+  line-height: 16px;
+  min-height: 16px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.double-grid .domino {
+  width: 48px;
+  height: 24px;
+}
+.double-grid button:enabled:hover {
+  border-color: var(--green);
+  background: #f2fbf4;
+}
+.double-grid button:disabled {
+  background: #f6f8f5;
+  color: #84968c;
+}
+.double-grid button:disabled .domino {
+  opacity: 0.45;
+}
+.double-grid button[aria-current] {
+  border-color: #14805e;
+  background: #e5f6eb;
+  color: #126047;
+}
+.double-grid button[aria-current] .domino {
+  opacity: 1;
+}
+.double-grid button[aria-current] small {
+  color: #126047;
+  font-weight: 670;
+}
+.double-grid button:last-child {
+  grid-column: span 2;
+  flex-direction: row;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-content: center;
+}
+.double-grid button:last-child:nth-child(4n + 1) {
+  grid-column: 1/-1;
+  min-height: 57px;
+}
+.double-grid button:last-child b {
+  font-size: 15px;
+}
+.double-grid button:last-child small:empty {
+  display: none;
+}
+.sheet .skipped-round > * {
+  background: #f8f9f7;
+  color: #748379;
+}
+.skipped-round .domino {
+  opacity: 0.55;
+}
+.skipped-round td span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.skipped-round td svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 540px) {
+  .choose-round {
+    gap: 5px;
+    padding: 5px 8px;
+    min-height: 35px;
+  }
+  .round-actions {
+    gap: 7px;
+  }
+  .round-actions .secondary,
+  .round-actions .primary {
+    padding-inline: 6px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  .journey h1 {
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .round-actions .secondary,
+  .round-actions .primary {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .round-actions svg {
+    width: 15px;
+    height: 15px;
+  }
+  .double-grid {
+    gap: 6px;
   }
 }

@@ -4,6 +4,8 @@
 
 [Open PipCount on GitHub Pages](https://mattqgoldberg.github.io/dominocount/)
 
+To add PipCount to an iPhone Home Screen, open the link in Safari, tap **Share**, then **Add to Home Screen**. Leave **Open as Web App** on and tap **Add**. On Android, open the link in Chrome and choose **Install** or **Add to Home screen** from the menu.
+
 PipCount keeps score through a game of Mexican Train. Tap **Scan** beside a player to open the camera and **Capture score** to count their remaining dominoes. A clear scan records the score automatically.
 
 The scanner adds the pips on white, face-up dominoes with dark center lines. It supports multicolored double-twelve sets, including blank ends and 12 on both ends. It runs in a browser, with all image processing on the device.
@@ -40,7 +42,7 @@ The total is an estimate for visible tiles. Hidden values cannot be recovered fr
 
 ## Build and test
 
-Use a recent Node.js version. Development and testing used Node 26 and Chrome. The build bundles fonts, the detector, the sample and the app into a single HTML file.
+Use a recent Node.js version. Development and testing used Node 26 and Chrome. The build bundles fonts, the detector, the sample and the app into a single HTML file. It also copies the web app manifest and Home Screen icons to the output directory. Run `node scripts/icons.mjs` to regenerate the icons from the header logo.
 
 ```sh
 npm ci

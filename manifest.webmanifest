@@ -1,0 +1,15 @@
+{
+  "name": "PipCount",
+  "short_name": "PipCount",
+  "description": "Scan dominoes and keep score for Mexican Train.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
+  "icons": [
+    { "src": "pipcount-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "pipcount-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "pipcount-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
